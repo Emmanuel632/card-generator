@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Recharge Card Generator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: "Poppins", sans-serif;
+        }
+
+        body {
+            background: #f2f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            width: 420px;
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            max-height: 95vh;
+            overflow-y: auto;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .networks {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+        }
+
+        .networks img {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: 0.3s;
+        }
+
+        #balanceSection {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #ffcc00;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .amount-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .amount-btn-one {
+            background: black;
+            color: white;
+            border: none;
+            padding: 10px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: 500;
+        }
+
+        .amount-btn-one:hover {
+            background: yellow;
+            color: black;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 8px 12px;
+            border: none;
+            background: #007bff;
+            color: #fff;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        #result {
+            color: red;
+            text-align: center;
+            font-size: 15px;
+            margin-bottom: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            text-align: center;
+            padding: 8px;
+            font-size: 14px;
+        }
+
+        th {
+            background: #007bff;
+            color: white;
+        }
+
+        #theBodyOne {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>Recharge Card Generator</h2>
+
+        <div class="networks">
+            <img src="https://i.pinimg.com/1200x/a4/90/81/a49081777ed90fc307049dc023131407.jpg" onclick="showBody()">
+            <img src="https://i.pinimg.com/736x/1e/fc/e0/1efce0fb0bc2604ccdbde88c34c59da8.jpg" onclick="showBodyTwo()">
+            <img src="https://i.pinimg.com/736x/9e/b7/0d/9eb70d75d754bcacc518a9e0ccd6eb25.jpg" onclick="showBodyThree()">
+            <img src="https://i.pinimg.com/736x/9d/a7/44/9da74467c5ff83b8c03b500d7b54db6b.jpg" onclick="showBodyFour()">
+        </div>
+
+        <div id="theBodyOne">
+            <div id="balanceSection">
+                <span id="balanceText">Balance: ₦0</span>
+                <span id="ProviderSpan">MTN</span>
+            </div>
+
+            <div class="amount-grid">
+                <button class="amount-btn-one" onclick="amount(this)">#50.00</button>
+                <button class="amount-btn-one" onclick="amount(this)">#100.00</button>
+                <button class="amount-btn-one" onclick="amount(this)">#200.00</button>
+                <button class="amount-btn-one" onclick="amount(this)">#500.00</button>
+                <button class="amount-btn-one" onclick="amount(this)">#1000.00</button>
+                <button class="amount-btn-one" onclick="amount(this)">#2000.00</button>
+            </div>
+
+            <div class="input-group">
+                <input type="text" placeholder="Enter amount" id="inPutOne">
+                <button onclick="showResult()">Generate Card</button>
+            </div>
+
+            <h2 id="result"></h2>
+
+            <div class="input-group">
+                <input type="text" placeholder="Enter PIN to load" id="pinInput">
+                <button onclick="loadCard()">Load Card</button>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>provider</th>
+                        <th>Amount</th>
+                        <th>PIN</th>
+                    </tr>
+                </thead>
+                <tbody id="cardTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+  
+</body>
+
+</html> 
+     <script>
+        let balance = 0
+        let generatedCards = []
+        let balanceText = document.getElementById("balanceText")
+        let ProviderSpan = document.getElementById("ProviderSpan")
+        let inPutOne = document.getElementById("inPutOne")
+        let resultBox = document.getElementById("result")
+        let theBodyOne = document.getElementById("theBodyOne")
+        let cardTable = document.getElementById("cardTable")
+        let pinInput = document.getElementById("pinInput")
+        let balanceSection = document.getElementById("balanceSection")
+
+        function showBody() {
+            theBodyOne.style.display = "block"
+            balanceSection.style.backgroundColor = "yellow"
+            ProviderSpan.innerHTML = "MTN"
+            clearInputs()
+        }
+
+        function showBodyTwo() {
+            theBodyOne.style.display = "block"
+            balanceSection.style.backgroundColor = "red"
+            ProviderSpan.innerHTML = "AIRTEL"
+            clearInputs()
+        }
+
+        function showBodyThree() {
+            theBodyOne.style.display = "block"
+            balanceSection.style.backgroundColor = "green"
+            ProviderSpan.innerHTML = "GLO"
+            clearInputs()
+        }
+
+        function showBodyFour() {
+            theBodyOne.style.display = "block"
+            balanceSection.style.backgroundColor = "black"
+            ProviderSpan.innerHTML = "9MOBILE"
+            clearInputs()
+        }
+
+        function clearInputs() {
+            inPutOne.value = ""
+            pinInput.value = ""
+            resultBox.innerHTML = ""
+        }
+
+        function amount(params) {
+            inPutOne.value = params.innerHTML.slice(1)
+        }
+
+        function Generate(len) {
+            let pin = ""
+            for (let i = 0; i < len; i++) {
+                pin += Math.floor(Math.random() * 10)
+            }
+            return pin
+        }
+
+        function showResult() {
+    let amountValue = inPutOne.value.trim()
+
+    if (amountValue === "" || amountValue <= 0) {
+        resultBox.innerHTML = "Please enter a valid amount"
+        return
+    }
+
+    let pin = Generate(16)
+    let provider = ProviderSpan.innerHTML
+    resultBox.innerHTML = `Generated ${provider} PIN:<br><b>${pin}</b>`
+
+    generatedCards.push({
+        pin: pin,
+        amount: +amountValue,
+        provider: provider,
+        used: false
+    })
+
+    inPutOne.value = ""
+}
+
+        function loadCard() {
+            let enteredPin = pinInput.value.trim()
+            if (enteredPin === "") {
+                alert("Please enter a PIN")
+                return
+            }
+            let found;  
+            for (let card of generatedCards) {
+                if (card.pin === enteredPin) {
+                    found = card;
+                }
+            }
+            if (!found) {
+                alert("Invalid or unknown PIN")
+                pinInput.value = ""
+                return
+            }
+
+            if (found.used) {
+                alert("This PIN has already been used")
+                pinInput.value = ""
+                return
+            }
+
+            found.used = true
+            balance += found.amount
+            balanceText.innerHTML = "Balance: ₦" + balance
+
+            let row = `<tr>
+        <td>${found.provider}</td>
+        <td>₦${found.amount}</td>
+        <td>${found.pin}</td>
+      </tr>`
+            cardTable.innerHTML += row
+
+            pinInput.value = ""
+            resultBox.innerHTML = "Recharge Successful ✅"
+
+        }
+    </script>
